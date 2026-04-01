@@ -1,0 +1,494 @@
+<!DOCTYPE html>
+<html lang="ru">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Мои привычки</title>
+    <style>
+      :root {
+        --bg-color: #e4edf4;
+        --card-bg: #ffffff;
+        --accent: #4a90e2;
+        --accent-soft: #c9ddf4;
+        --accent-dark: #3266a3;
+        --text-main: #1f2933;
+        --text-muted: #6b7280;
+        --success: #22c55e;
+        --success-soft: #dcfce7;
+        --shadow-soft: 0 14px 28px rgba(15, 23, 42, 0.08),
+          0 10px 10px rgba(15, 23, 42, 0.04);
+        --radius-lg: 16px;
+        --radius-pill: 999px;
+      }
+
+      * {
+        box-sizing: border-box;
+      }
+
+      body {
+        margin: 0;
+        min-height: 100vh;
+        font-family: system-ui, -apple-system, BlinkMacSystemFont, "SF Pro Text",
+          "Segoe UI", sans-serif;
+        background: radial-gradient(circle at top left, #f5f7fb 0, #d9e4f0 40%, #c8d7e6 70%, #b7cadd 100%);
+        color: var(--text-main);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        padding: 24px;
+      }
+
+      .app {
+        width: 100%;
+        max-width: 480px;
+        padding: 24px 20px 28px;
+        border-radius: 24px;
+        background: linear-gradient(145deg, rgba(255, 255, 255, 0.96), rgba(248, 250, 252, 0.98));
+        box-shadow: 0 24px 60px rgba(15, 23, 42, 0.16);
+        backdrop-filter: blur(16px);
+      }
+
+      .app-header {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 16px;
+        margin-bottom: 24px;
+      }
+
+      .title-group {
+        display: flex;
+        flex-direction: column;
+        gap: 4px;
+      }
+
+      h1 {
+        margin: 0;
+        font-size: 1.6rem;
+        letter-spacing: 0.02em;
+      }
+
+      .subtitle {
+        margin: 0;
+        font-size: 0.9rem;
+        color: var(--text-muted);
+      }
+
+      .today-pill {
+        padding: 6px 18px;
+        border-radius: var(--radius-pill);
+        font-size: 0.8rem;
+        color: var(--accent-dark);
+        background: linear-gradient(135deg, #e1efff, #f3f7ff);
+        border: 1px solid rgba(148, 163, 184, 0.35);
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        white-space: nowrap;
+      }
+
+      .today-dot {
+        width: 7px;
+        height: 7px;
+        border-radius: 10px;
+        background: var(--accent);
+        box-shadow: 0 0 0 4px rgba(74, 144, 226, 0.25);
+      }
+
+      .add-habit {
+        display: flex;
+        gap: 10px;
+        align-items: center;
+        margin-bottom: 18px;
+        padding: 12px;
+        border-radius: var(--radius-lg);
+        background: rgba(255, 255, 255, 0.8);
+        border: 1px solid rgba(148, 163, 184, 0.25);
+      }
+
+      .habit-input {
+        flex: 1;
+        border: 1px solid rgba(148, 163, 184, 0.45);
+        border-radius: 14px;
+        padding: 11px 12px;
+        font-size: 0.95rem;
+        background: #ffffff;
+        color: var(--text-main);
+        outline: none;
+        transition: box-shadow 0.12s ease-out, border-color 0.12s ease-out;
+      }
+
+      .habit-input:focus {
+        border-color: rgba(74, 144, 226, 0.6);
+        box-shadow: 0 0 0 4px rgba(74, 144, 226, 0.18);
+      }
+
+      .add-button {
+        border: none;
+        cursor: pointer;
+        padding: 11px 14px;
+        border-radius: 14px;
+        background: linear-gradient(135deg, #5aa6f1, var(--accent-dark));
+        color: #f9fafb;
+        font-size: 0.92rem;
+        font-weight: 600;
+        letter-spacing: 0.01em;
+        box-shadow: 0 14px 30px rgba(37, 99, 235, 0.28);
+        transition: transform 0.12s ease-out, filter 0.12s ease-out,
+          box-shadow 0.12s ease-out;
+        white-space: nowrap;
+      }
+
+      .add-button:active {
+        transform: translateY(1px) scale(0.99);
+        filter: brightness(0.98);
+        box-shadow: 0 10px 22px rgba(37, 99, 235, 0.32);
+      }
+
+      .habit-list {
+        display: flex;
+        flex-direction: column;
+        gap: 12px;
+      }
+
+      .habit-card {
+        border-radius: var(--radius-lg);
+        background: var(--card-bg);
+        box-shadow: var(--shadow-soft);
+        padding: 18px 18px 16px;
+        display: grid;
+        grid-template-columns: auto min-content;
+        gap: 16px;
+        align-items: center;
+      }
+
+      .habit-main {
+        display: flex;
+        flex-direction: column;
+        gap: 6px;
+      }
+
+      .habit-label {
+        font-size: 0.78rem;
+        text-transform: uppercase;
+        letter-spacing: 0.14em;
+        color: var(--accent-dark);
+        background: linear-gradient(135deg, #edf3ff, #ddecff);
+        padding: 4px 10px;
+        border-radius: var(--radius-pill);
+        align-self: flex-start;
+        border: 1px solid rgba(148, 163, 184, 0.35);
+      }
+
+      .habit-title {
+        font-size: 1.05rem;
+        font-weight: 600;
+      }
+
+      .habit-action {
+        display: flex;
+        align-items: center;
+        justify-content: flex-end;
+        gap: 10px;
+      }
+
+      .done-button {
+        border: none;
+        cursor: pointer;
+        padding: 9px 18px;
+        border-radius: 999px;
+        background: linear-gradient(135deg, var(--accent), var(--accent-dark));
+        color: #f9fafb;
+        font-size: 0.9rem;
+        font-weight: 500;
+        letter-spacing: 0.02em;
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        box-shadow: 0 14px 30px rgba(37, 99, 235, 0.35);
+        transition: transform 0.12s ease-out, box-shadow 0.12s ease-out,
+          filter 0.12s ease-out, background 0.12s ease-out;
+        white-space: nowrap;
+      }
+
+      .done-button:active {
+        transform: translateY(1px) scale(0.99);
+        box-shadow: 0 8px 18px rgba(37, 99, 235, 0.4);
+        filter: brightness(0.97);
+      }
+
+      .habit-card.is-done .habit-title {
+        text-decoration: line-through;
+        color: rgba(31, 41, 51, 0.65);
+      }
+
+      .habit-card.is-done .habit-label {
+        background: linear-gradient(135deg, var(--success-soft), #ffffff);
+        color: #0f5132;
+        border-color: rgba(34, 197, 94, 0.35);
+      }
+
+      .habit-card.is-done .done-button {
+        background: linear-gradient(135deg, #34d399, #16a34a);
+        box-shadow: 0 14px 30px rgba(34, 197, 94, 0.28);
+      }
+
+      .done-check {
+        width: 18px;
+        height: 18px;
+        border-radius: 999px;
+        border: 2px solid rgba(248, 250, 252, 0.9);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        background: rgba(15, 23, 42, 0.12);
+      }
+
+      .done-check-icon {
+        width: 10px;
+        height: 10px;
+        border-radius: 2px;
+        border-right: 2px solid #f9fafb;
+        border-bottom: 2px solid #f9fafb;
+        transform: rotate(45deg) translate(-1px, -1px);
+      }
+
+      .delete-button {
+        border: 1px solid rgba(148, 163, 184, 0.45);
+        cursor: pointer;
+        padding: 9px 12px;
+        border-radius: 999px;
+        background: #ffffff;
+        color: var(--text-main);
+        font-size: 0.9rem;
+        font-weight: 500;
+        transition: transform 0.12s ease-out, box-shadow 0.12s ease-out,
+          border-color 0.12s ease-out;
+        white-space: nowrap;
+      }
+
+      .delete-button:active {
+        transform: translateY(1px) scale(0.99);
+        box-shadow: 0 10px 22px rgba(15, 23, 42, 0.08);
+      }
+
+      @media (max-width: 520px) {
+        body {
+          padding: 16px;
+        }
+
+        .app {
+          padding: 20px 16px 22px;
+          border-radius: 20px;
+        }
+
+        .add-habit {
+          flex-direction: column;
+          align-items: stretch;
+        }
+
+        .habit-card {
+          grid-template-columns: 1fr;
+          padding: 16px 14px 14px;
+        }
+
+        .habit-action {
+          justify-content: flex-start;
+          flex-wrap: wrap;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <main class="app" aria-label="Трекер привычек">
+      <header class="app-header">
+        <div class="title-group">
+          <h1>Мои привычки</h1>
+          <p class="subtitle">Небольшие шаги каждый день</p>
+        </div>
+        <div class="today-pill" aria-label="Сегодня">
+          <span class="today-dot"></span>
+          Сегодня
+        </div>
+      </header>
+
+      <form class="add-habit" id="addHabitForm" autocomplete="off">
+        <label class="sr-only" for="habitInput">Название привычки</label>
+        <input
+          id="habitInput"
+          class="habit-input"
+          type="text"
+          placeholder="Например: Прочитать 10 страниц"
+          maxlength="80"
+          required
+        />
+        <button class="add-button" type="submit">Добавить привычку</button>
+      </form>
+
+      <section aria-label="Список привычек">
+        <div class="habit-list" id="habitList"></div>
+      </section>
+    </main>
+
+    <script>
+      const STORAGE_KEY = "habits.v1";
+
+      /** @type {{ id: string; title: string; done: boolean }[]} */
+      let habits = [];
+
+      const addHabitForm = document.getElementById("addHabitForm");
+      const habitInput = document.getElementById("habitInput");
+      const habitList = document.getElementById("habitList");
+
+      function loadHabits() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          if (!raw) return [];
+          const parsed = JSON.parse(raw);
+          if (!Array.isArray(parsed)) return [];
+          return parsed
+            .filter(
+              (h) =>
+                h &&
+                typeof h.id === "string" &&
+                typeof h.title === "string" &&
+                typeof h.done === "boolean"
+            )
+            .map((h) => ({ id: h.id, title: h.title, done: h.done }));
+        } catch {
+          return [];
+        }
+      }
+
+      function saveHabits() {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(habits));
+      }
+
+      function escapeHtml(text) {
+        return text.replace(/[&<>"']/g, (ch) => {
+          switch (ch) {
+            case "&":
+              return "&amp;";
+            case "<":
+              return "&lt;";
+            case ">":
+              return "&gt;";
+            case '"':
+              return "&quot;";
+            case "'":
+              return "&#039;";
+            default:
+              return ch;
+          }
+        });
+      }
+
+      function renderHabits() {
+        if (habits.length === 0) {
+          habitList.innerHTML =
+            '<div class="empty">Пока нет привычек. Добавь первую выше.</div>';
+          return;
+        }
+
+        habitList.innerHTML = habits
+          .map((h) => {
+            const title = escapeHtml(h.title);
+            const doneClass = h.done ? " is-done" : "";
+            const label = h.done ? "Выполнено" : "В процессе";
+            return `
+              <article class="habit-card${doneClass}" data-id="${h.id}">
+                <div class="habit-main">
+                  <span class="habit-label">${label}</span>
+                  <h2 class="habit-title">${title}</h2>
+                </div>
+                <div class="habit-action">
+                  <button class="done-button" type="button" data-action="toggle">
+                    <span class="done-check" aria-hidden="true">
+                      <span class="done-check-icon"></span>
+                    </span>
+                    Выполнено
+                  </button>
+                  <button class="delete-button" type="button" data-action="delete">
+                    Удалить
+                  </button>
+                </div>
+              </article>
+            `;
+          })
+          .join("");
+      }
+
+      function addHabit(title) {
+        const trimmed = title.trim();
+        if (!trimmed) return;
+        const habit = {
+          id: String(Date.now()) + "-" + Math.random().toString(16).slice(2),
+          title: trimmed,
+          done: false,
+        };
+        habits = [habit, ...habits];
+        saveHabits();
+        renderHabits();
+      }
+
+      function toggleHabit(id) {
+        habits = habits.map((h) => (h.id === id ? { ...h, done: !h.done } : h));
+        saveHabits();
+        renderHabits();
+      }
+
+      function deleteHabit(id) {
+        habits = habits.filter((h) => h.id !== id);
+        saveHabits();
+        renderHabits();
+      }
+
+      addHabitForm.addEventListener("submit", (e) => {
+        e.preventDefault();
+        addHabit(habitInput.value);
+        habitInput.value = "";
+        habitInput.focus();
+      });
+
+      habitList.addEventListener("click", (e) => {
+        const button = e.target.closest("button[data-action]");
+        if (!button) return;
+        const card = button.closest(".habit-card");
+        if (!card) return;
+        const id = card.getAttribute("data-id");
+        if (!id) return;
+
+        const action = button.getAttribute("data-action");
+        if (action === "toggle") toggleHabit(id);
+        if (action === "delete") deleteHabit(id);
+      });
+
+      // Styles for empty state and screen-reader-only label
+      const style = document.createElement("style");
+      style.textContent = `
+        .sr-only {
+          position: absolute;
+          width: 1px;
+          height: 1px;
+          padding: 0;
+          margin: -1px;
+          overflow: hidden;
+          clip: rect(0, 0, 0, 0);
+          white-space: nowrap;
+          border: 0;
+        }
+        .empty {
+          padding: 14px 14px;
+          border-radius: var(--radius-lg);
+          border: 1px dashed rgba(148, 163, 184, 0.6);
+          color: var(--text-muted);
+          background: rgba(255, 255, 255, 0.7);
+        }
+      `;
+      document.head.appendChild(style);
+
+      habits = loadHabits();
+      renderHabits();
+    </script>
+  </body>
+</html>
